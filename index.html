@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nur Ramazon ✨</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="portfolio.css">
+    <link rel="stylesheet" href="aura.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <meta name="theme-color" content="#ffd700">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Placeholder for icons if needed, using SVGs mostly -->
+</head>
+
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+    <!-- Celestial Background Layer -->
+    <div class="celestial-bg">
+        <div class="aura-container">
+            <div class="aura-orb aura-orb-1"></div>
+            <div class="aura-orb aura-orb-2"></div>
+            <div class="aura-orb aura-orb-3"></div>
+        </div>
+        <div class="starfield"></div>
+    </div>
+    <div class="moon"></div>
+
+    <div class="container">
+
+        <!-- Header Section -->
+        <header class="glass-panel header-panel">
+            <div class="hud-corner top-left"></div>
+            <div class="hud-corner top-right"></div>
+            <div class="hud-corner bottom-left"></div>
+            <div class="hud-corner bottom-right"></div>
+            <div class="hud-data top-mid">SYS_STATUS: CONNECTED</div>
+            <div class="hud-data bot-left">LOC_ID: 1447_RAM</div>
+            <div class="hud-data bot-right">v2.1.0_PRO</div>
+            <h1 class="app-title">Nur Ramazon ✨</h1>
+            <div class="current-date-display">
+                <div class="hud-item">
+                    <span class="hud-label">DATE</span>
+                    <span id="gregorian-date"></span>
+                </div>
+                <span class="divider">|</span>
+                <div class="hud-item">
+                    <span class="hud-label">TIME</span>
+                    <span id="digital-clock">00:00:00</span>
+                </div>
+                <span class="divider">|</span>
+                <div class="hud-item moon-phase">
+                    <span class="hud-label">MOON</span>
+                    <span class="moon-icon" id="moon-phase-icon">🌙</span>
+                </div>
+                <span class="divider">|</span>
+                <div class="hud-item">
+                    <span class="hud-label">HIJRI</span>
+                    <span id="hijri-date">Ramazan 1447</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="glass-btn small-btn" onclick="openGuide()">
+                    <i class="fas fa-book-open"></i> Namoz O'qish
+                </button>
+                <button class="glass-btn small-btn" onclick="openDuas()">
+                    <i class="fas fa-star"></i> Duolar va Suralar
+                </button>
+                <button class="glass-btn small-btn" onclick="openArabicModal()">
+                    <i class="fas fa-language"></i> Arab Tili
+                </button>
+                <button class="glass-btn small-btn"
+                    onclick="document.querySelector('.calendar-section').scrollIntoView({behavior:'smooth'})">
+                    <i class="fas fa-calendar-alt"></i> Taqvim
+                </button>
+                <button class="glass-btn small-btn" onclick="openMoviesModal()">
+                    <i class="fas fa-film"></i> Kinolar
+                </button>
+                <div class="city-selector-wrapper" id="city-dropdown-wrapper">
+                    <button class="city-trigger glass-btn small-btn" onclick="openLocationModal()"
+                        id="city-trigger-btn">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="selected-city-name">Toshkent</span>
+                        <i class="fas fa-chevron-down city-arrow"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <button id="alarm-toggle" class="glass-btn small-btn alarm-btn" onclick="toggleAlarm()">
+                    <i class="fas fa-bell-slash"></i> Budilnik: O'chiq
+                </button>
+                <button class="glass-btn small-btn global-settings-btn" onclick="openGlobalSettings()"
+                    title="Tizim Sozlamalari">
+                    <i class="fas fa-sliders-h"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Global Settings Modal -->
+        <div id="global-settings-modal" class="modal-overlay">
+            <div class="modal-content glass-panel tech-panel">
+                <button class="close-btn" onclick="closeGlobalSettings()">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h2><i class="fas fa-cogs"></i> TIZIM SOZLAMALARI</h2>
+                <div class="settings-grid">
+                    <!-- Language Selection Expansion -->
+                    <div class="setting-item full-width">
+                        <div class="setting-info">
+                            <h3><i class="fas fa-globe"></i> Tizim Tili / System Language</h3>
+                            <p>Dunyo tillarini tanlang / Choose global languages</p>
+                        </div>
+                        <div class="language-search-wrapper">
+                            <input type="text" id="lang-search" placeholder="Tilni qidirish... / Search language..."
+                                onkeyup="filterLanguages()">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="language-gallery" id="language-gallery">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Audio UI System -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h3><i class="fas fa-volume-up"></i> UI Ovozlar</h3>
+                            <p>Tugmalar ustiga borganda va bosganda ovoz chiqishi.</p>
+                        </div>
+                        <div class="setting-control">
+                            <label class="cyber-switch">
+                                <input type="checkbox" id="ui-sounds-toggle" checked onchange="saveGlobalSettings()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Digital Rain -->
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h3><i class="fas fa-code"></i> Digital Rain</h3>
+                            <p>Orqa fonda koinot ma'lumotlar oqimi effekti.</p>
+                        </div>
+                        <div class="setting-control">
+                            <label class="cyber-switch">
+                                <input type="checkbox" id="digital-rain-toggle" checked onchange="saveGlobalSettings()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="glass-btn primary-btn" onclick="closeGlobalSettings()"><i class="fas fa-check"></i>
+                        Saqlash</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Status Card (Countdown) -->
+        <section class="glass-panel status-card">
+            <div class="hud-corner top-left"></div>
+            <div class="hud-corner top-right"></div>
+            <div class="hud-line top"></div>
+            <div class="scanning-line"></div>
+            <div class="status-header">
+                <h2 id="next-event-name">Saharlik vaqti</h2>
+                <span class="location-badge"><i class="fas fa-map-marker-alt"></i> <span
+                        id="current-city-name">Toshkent</span></span>
+            </div>
+
+            <div class="timer-display">
+                <div class="time-unit">
+                    <span id="hours">04</span>
+                    <label>Soat</label>
+                </div>
+                <div class="colon">:</div>
+                <div class="time-unit">
+                    <span id="minutes">23</span>
+                    <label>Daqiqa</label>
+                </div>
+                <div class="colon">:</div>
+                <div class="time-unit">
+                    <span id="seconds">45</span>
+                    <label>Soniya</label>
+                </div>
+                <div class="timer-progress-wrap">
+                    <div id="timer-progress" class="timer-progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="today-times">
+                <div class="time-box">
+                    <span class="icon">🌅</span>
+                    <span class="label">Saharlik</span>
+                    <span class="time" id="suhoor-time">05:42</span>
+                </div>
+                <div class="time-box">
+                    <span class="icon">🌙</span>
+                    <span class="label">Iftorlik</span>
+                    <span class="time" id="iftar-time">18:15</span>
+                </div>
+            </div>
+
+            <!-- Ramadan Progress Tracker -->
+            <div class="ramadan-progress-container glass-panel small-panel">
+                <div class="progress-info">
+                    <span>Ramazon Oyi Taraqqiyoti</span>
+                    <span id="ramadan-day-label">... / 30 Kun</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="ramadan-progress-bar" class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <div id="prayer-schedule" class="prayer-schedule-list">
+                <!-- JS will populate: Bomdod, Peshin, Asr, Shom, Xufton -->
+            </div>
+        </section>
+
+        <!-- Duas Toggle -->
+        <section class="glass-panel dua-section">
+            <div class="hud-corner top-left"></div>
+            <div class="hud-corner top-right"></div>
+            <div class="hud-corner bottom-left"></div>
+            <div class="hud-corner bottom-right"></div>
+            <div class="dua-tabs">
+                <button class="dua-tab active" onclick="switchDua('suhoor')">Saharlik Duosi</button>
+                <button class="dua-tab" onclick="switchDua('iftar')">Iftorlik Duosi</button>
+                <button class="dua-tab" onclick="openDuas()">Suralar</button>
+            </div>
+            <div class="dua-content" id="dua-display">
+                <p class="arabic">نويت أن أصوم صوم شهر رمضان من الفجر إلى المغرب، خالصا لله تعالى أالله أكبر</p>
+                <p class="translation">Navaytu an asuma sovma shahri ramazona minal fajri ilal magʼribi, xolisan lillahi
+                    taʼala. Allohu akbar.</p>
+                <p class="meaning">Ramazon oyining ro'zasini subhdan to kun botguncha tutmoqlikni niyat qildim. Xolis
+                    Alloh uchun. Alloh buyukdir.</p>
+            </div>
+        </section>
+
+        <!-- Kun Hikmati Section -->
+        <section class="glass-panel wisdom-section" id="wisdom-section">
+            <div class="wisdom-header">
+                <i class="fas fa-feather-alt"></i>
+                <span>Kun Hikmati</span>
+            </div>
+            <div id="wisdom-content">
+                <p class="wisdom-text">"Sizlarning yaxshilaringiz Quronni o'rgangan va uni o'rgatganlaringizdir."</p>
+                <p class="wisdom-source">— Termiziy rivoyati</p>
+            </div>
+        </section>
+
+        <!-- Interactive Map Section -->
+        <section class="glass-panel map-section" id="map-section-panel">
+            <div class="hud-corner top-left"></div>
+            <div class="hud-corner top-right"></div>
+            <div class="hud-corner bottom-left"></div>
+            <div class="hud-corner bottom-right"></div>
+            <div class="map-header">
+                <div class="map-title-wrap">
+                    <h3><i class="fas fa-map-marked-alt"></i> Masjidlar Xaritasi</h3>
+                </div>
+                <div class="map-actions-row">
+                    <div class="map-search-wrap">
+                        <input type="text" id="map-search-input" placeholder="Masjid qidirish..."
+                            oninput="handleMapSearch(this.value)">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <button class="glass-btn tiny-btn" onclick="locateUser()" title="Mening joylashuvim">
+                        <i class="fas fa-location-crosshairs"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="map-categories">
+                <button class="cat-btn active" data-type="mosque" onclick="togglePOICategory('mosque')">
+                    <i class="fas fa-mosque"></i> Masjid
+                </button>
+                <button class="cat-btn" data-type="bank" onclick="togglePOICategory('bank')">
+                    <i class="fas fa-university"></i> Banklar
+                </button>
+                <button class="cat-btn" data-type="school" onclick="togglePOICategory('school')">
+                    <i class="fas fa-school"></i> Maktablar
+                </button>
+                <button class="cat-btn" data-type="shop" onclick="togglePOICategory('shop')">
+                    <i class="fas fa-shopping-cart"></i> Do'konlar
+                </button>
+            </div>
+            <div id="map" class="map-container"></div>
+            <div id="route-info" class="route-info hidden">
+                <p id="nearest-masjid-text">Eng yaqin masjid: ...</p>
+                <div id="transport-actions" class="transport-actions">
+                    <!-- Actions will be added here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Calendar Grid -->
+        <section class="glass-panel calendar-section">
+            <div class="hud-corner top-left"></div>
+            <div class="hud-corner top-right"></div>
+            <div class="hud-corner bottom-left"></div>
+            <div class="hud-corner bottom-right"></div>
+            <h3>Taqvim (30 Kun)</h3>
+            <div class="calendar-grid" id="calendar-grid">
+                <!-- Days will be injected here by JS -->
+            </div>
+        </section>
+
+        <!-- Premium HUD: Iboda Tracker -->
+        <section class="glass-panel iboda-tracker-panel reveal">
+            <div class="panel-header">
+                <h2><i class="fas fa-heartbeat"></i> Iboda Tracker</h2>
+                <div class="iboda-progress">
+                    <div class="progress-ring">
+                        <svg width="80" height="80">
+                            <circle class="p-ring-bg" cx="40" cy="40" r="35"></circle>
+                            <circle class="p-ring-fill" id="iboda-master-ring" cx="40" cy="40" r="35"></circle>
+                        </svg>
+                        <span class="p-percent" id="iboda-percent">0%</span>
+                    </div>
+                </div>
+            </div>
+            <div class="iboda-grid">
+                <div class="iboda-item" data-prayer="fajr" onclick="togglePrayer('fajr')">
+                    <span class="i-icon"><i class="fas fa-sun"></i></span>
+                    <span class="i-name">Bomdod</span>
+                    <span class="i-status"><i class="far fa-circle"></i></span>
+                </div>
+                <div class="iboda-item" data-prayer="dhuhr" onclick="togglePrayer('dhuhr')">
+                    <span class="i-icon"><i class="fas fa-cloud-sun"></i></span>
+                    <span class="i-name">Peshin</span>
+                    <span class="i-status"><i class="far fa-circle"></i></span>
+                </div>
+                <div class="iboda-item" data-prayer="asr" onclick="togglePrayer('asr')">
+                    <span class="i-icon"><i class="fas fa-cloud"></i></span>
+                    <span class="i-name">Asr</span>
+                    <span class="i-status"><i class="far fa-circle"></i></span>
+                </div>
+                <div class="iboda-item" data-prayer="maghrib" onclick="togglePrayer('maghrib')">
+                    <span class="i-icon"><i class="fas fa-sunset"></i></span>
+                    <span class="i-name">Shom</span>
+                    <span class="i-status"><i class="far fa-circle"></i></span>
+                </div>
+                <div class="iboda-item" data-prayer="isha" onclick="togglePrayer('isha')">
+                    <span class="i-icon"><i class="fas fa-moon"></i></span>
+                    <span class="i-name">Xufton</span>
+                    <span class="i-status"><i class="far fa-circle"></i></span>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Audio Element for Adhan (optional, hidden) -->
+    <audio id="notification-sound"
+        src="https://assets.mixkit.co/sfx/preview/mixkit-software-interface-start-2574.mp3"></audio>
+
+    <!-- Mosque Silhouette -->
+    <div class="skyline">
+        <div class="mosque-glow"></div>
+        <svg class="mosque-silhouette" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"
+            preserveAspectRatio="none">
+            <path fill="#05070a" fill-opacity="0.9"
+                d="M0,320L60,320L60,192L120,192L120,240L160,240L160,160L180,140L200,160L200,240L240,240L240,192L300,192L300,320L400,320L400,128L450,64L500,128L500,320L620,320L620,256L640,256L640,220L660,192L680,220L680,256L700,256L700,320L800,320L800,224L850,160L900,224L900,320L1000,320L1000,128L1050,64L1100,128L1100,320L1200,320L1200,192L1260,192L1260,240L1300,240L1300,160L1320,140L1340,160L1340,240L1380,240L1380,192L1440,192L1440,320L0,320Z">
+            </path>
+        </svg>
+    </div>
+
+    <!-- Play Market Badge -->
+    <div class="footer-apps">
+        <a href="#" class="play-store-btn">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg"
+                alt="Get it on Google Play">
+        </a>
+    </div>
+
+    <!-- Duas & Surahs Modal -->
+    <div id="duas-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" onclick="closeDuas()">&times;</span>
+            <h2>Duolar va Suralar</h2>
+
+            <div class="guide-tabs">
+                <button class="dua-library-tab active" onclick="switchDuaLibrary('surahs')">Suralar</button>
+                <button class="dua-library-tab" onclick="switchDuaLibrary('daily')">Kundalik Duolar</button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" placeholder="Qidirish..." oninput="handleSearch(this.value)">
+                <i class="fas fa-search"></i>
+            </div>
+
+            <div class="dua-library-container">
+                <div id="library-list" class="library-grid">
+                    <!-- List of surahs/duas injected here -->
+                </div>
+                <div id="library-detail" class="library-detail hidden">
+                    <button class="glass-btn small-btn" onclick="backToLibraryList()" style="margin-bottom:15px;">
+                        <i class="fas fa-arrow-left"></i> Orqaga
+                    </button>
+                    <div id="surah-audio-container" class="surah-audio-player glass-card">
+                        <div class="audio-controls">
+                            <button id="play-pause-btn" class="audio-btn" onclick="toggleAudio()"><i
+                                    class="fas fa-play"></i></button>
+                            <div class="audio-track">
+                                <span id="current-time">0:00</span>
+                                <input type="range" id="audio-progress" value="0" step="0.1"
+                                    oninput="seekAudio(this.value)">
+                                <span id="duration">0:00</span>
+                            </div>
+                            <!-- Visualizer Bars -->
+                            <div class="visualizer-bars" id="surah-visualizer">
+                                <div class="v-bar"></div>
+                                <div class="v-bar"></div>
+                                <div class="v-bar"></div>
+                                <div class="v-bar"></div>
+                                <div class="v-bar"></div>
+                            </div>
+                            <div class="volume-control">
+                                <i class="fas fa-volume-up"></i>
+                                <input type="range" id="volume-slider" value="100" oninput="setVolume(this.value)">
+                            </div>
+                        </div>
+                        <audio id="surah-audio-element" style="display:none;"></audio>
+                    </div>
+                    <h3 id="surah-title-uz" style="color:var(--primary-color); text-align:center; margin-bottom:20px;">
+                        Surah</h3>
+                    <div id="surah-content" class="surah-content-scroll">
+                        <!-- Ayahs will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Guide Modal -->
+    <div id="guide-modal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" onclick="closeGuide()">&times;</span>
+            <h2>Namoz O'qishni O'rganish</h2>
+
+            <div class="guide-tabs">
+                <button class="guide-tab active" onclick="switchGuide('men')">Erkaklar Uchun</button>
+                <button class="guide-tab" onclick="switchGuide('women')">Ayollar Uchun</button>
+            </div>
+
+            <div class="video-container">
+                <iframe id="video-frame" width="100%" height="315"
+                    src="https://www.youtube.com/embed?listType=search&list=namoz+o'qish+erkaklar+uchun+o'zbek"
+                    title="YouTube video player" frameborder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+            </div>
+
+            <div class="rakaat-info">
+                <h3>Rakaatlar Jadvali</h3>
+                <table class="glass-table">
+                    <thead>
+                        <tr>
+                            <th>Namoz</th>
+                            <th>Sunnat</th>
+                            <th>Farz</th>
+                            <th>Sunnat</th>
+                            <th>Vitr</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Bomdod</td>
+                            <td>2</td>
+                            <td>2</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Peshin</td>
+                            <td>4</td>
+                            <td>4</td>
+                            <td>2</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Asr</td>
+                            <td>-</td>
+                            <td>4</td>
+                            <td>-</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Shom</td>
+                            <td>-</td>
+                            <td>3</td>
+                            <td>2</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td>Xufton</td>
+                            <td>-</td>
+                            <td>4</td>
+                            <td>2</td>
+                            <td>3</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Access Hub (Bottom Navigation) -->
+    <nav class="bottom-nav glass-panel">
+        <button class="nav-item" onclick="openMap()">
+            <i class="fas fa-map-marked-alt"></i>
+            <span>Xarita</span>
+        </button>
+        <button class="nav-item" onclick="openModal('tasbih-modal')">
+            <i class="fas fa-fingerprint"></i>
+            <span>Tasbeh</span>
+        </button>
+        <button class="nav-item main-item" onclick="openModal('timer-modal')">
+            <i class="fas fa-clock"></i>
+        </button>
+        <button class="nav-item" onclick="openModal('zakat-modal')">
+            <i class="fas fa-coins"></i>
+            <span>Zakot</span>
+        </button>
+        <button class="nav-item" onclick="openModal('names-modal')">
+            <i class="fas fa-list-ol"></i>
+            <span>Ismlar</span>
+        </button>
+    </nav>
+
+    <!-- Tasbih Modal -->
+    <div id="tasbih-modal" class="modal">
+        <div class="modal-content glass-panel tasbih-container">
+            <span class="close-btn" onclick="closeModal('tasbih-modal')">&times;</span>
+            <div class="tasbih-header">
+                <h2>Elektron Tasbeh</h2>
+                <div class="tasbih-settings">
+                    <button class="glass-btn tiny-btn" onclick="resetTasbih()"><i class="fas fa-sync-alt"></i></button>
+                </div>
+            </div>
+            <div class="tasbih-display">
+                <div class="count-hex" id="tasbih-count">0</div>
+            </div>
+            <div class="tasbih-target" id="tasbih-target-label">33 Lik Rejim</div>
+            <div class="tasbih-ripple-btn" onclick="incrementTasbih()">
+                <div class="ripple-circle"></div>
+                <i class="fas fa-plus"></i>
+            </div>
+            <div class="tasbih-modes">
+                <button class="tab-btn active" onclick="setTasbihMode(33)">33</button>
+                <button class="tab-btn" onclick="setTasbihMode(99)">99</button>
+                <button class="tab-btn" onclick="setTasbihMode(Infinity)">∞</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Zakat Modal -->
+    <div id="zakat-modal" class="modal">
+        <div class="modal-content glass-panel zakat-container">
+            <span class="close-btn" onclick="closeModal('zakat-modal')">&times;</span>
+            <h2>Zakot Kalkulyatori</h2>
+            <div class="zakat-form">
+                <div class="input-group">
+                    <label>Pul va Naqd mablag'lar (so'm)</label>
+                    <input type="number" id="zakat-cash" placeholder="0" oninput="calculateZakat()">
+                </div>
+                <div class="input-group">
+                    <label>Tilla (gramlarda)</label>
+                    <input type="number" id="zakat-gold" placeholder="0" oninput="calculateZakat()">
+                </div>
+                <div class="input-group">
+                    <label>Kumush (gramlarda)</label>
+                    <input type="number" id="zakat-silver" placeholder="0" oninput="calculateZakat()">
+                </div>
+                <div class="zakat-divider"></div>
+                <div class="zakat-result">
+                    <div class="result-label">To'lanishi lozim bo'lgan Zakot:</div>
+                    <div class="result-value" id="zakat-value">0 so'm</div>
+                </div>
+                <p class="zakat-info">
+                    <i class="fas fa-info-circle"></i>
+                    Nisob miqdori: 85g tilla qiymatiga teng. Zakot miqdori umumiy mablag'ning 2.5% ini tashkil etadi.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 99 Names Modal -->
+    <div id="names-modal" class="modal">
+        <div class="modal-content glass-panel names-container">
+            <span class="close-btn" onclick="closeModal('names-modal')">&times;</span>
+            <h2>Asmaul Husna (99 Ism)</h2>
+            <div class="search-box">
+                <input type="text" placeholder="Ism qidirish..." oninput="filterNames(this.value)">
+                <i class="fas fa-search"></i>
+            </div>
+            <div class="names-grid" id="names-grid">
+                <!-- Names will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Tasbih Widget -->
+    <div class="quick-tasbih" id="quick-tasbih">
+        <div class="tasbih-bubble" onclick="incrementTasbih()">
+            <i class="fas fa-fingerprint"></i>
+            <span class="count" id="quick-tasbih-count">0</span>
+        </div>
+        <span class="hud-label">FAST_ZIKR</span>
+    </div>
+
+    <!-- Location Picker Modal -->
+    <div id="location-modal" class="modal">
+        <div class="modal-content glass-panel location-picker-container">
+            <span class="close-btn" onclick="closeModal('location-modal')">&times;</span>
+            <div class="modal-header">
+                <h2><i class="fas fa-map-marked-alt"></i> Shaharni tanlang</h2>
+                <div class="modal-search">
+                    <input type="text" id="location-search" placeholder="Shahar nomini yozing..."
+                        oninput="filterLocations(this.value)">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+            <div class="location-grid" id="location-grid">
+                <!-- Regions and Cities will be injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Arabic Language Modal -->
+    <div id="arabic-modal" class="modal">
+        <div class="modal-content glass-panel arabic-container">
+            <span class="close-btn" onclick="closeModal('arabic-modal')">&times;</span>
+            <div class="arabic-header">
+                <h2><i class="fas fa-language"></i> Arab Tili Markazi</h2>
+                <p style="text-align:center; color:var(--text-secondary); margin-bottom:15px; font-size:0.9rem;">
+                    O'zingizga qulay bo'limni tanlab, o'rganishni boshlang.
+                </p>
+                <div class="arabic-tabs">
+                    <button class="arb-tab active" onclick="switchArabicTab('alphabet')">
+                        <i class="fas fa-th"></i> Alifbo
+                    </button>
+                    <button class="arb-tab" onclick="switchArabicTab('grammar')">
+                        <i class="fas fa-book"></i> Grammatika
+                    </button>
+                    <button class="arb-tab" onclick="switchArabicTab('vocab')">
+                        <i class="fas fa-spell-check"></i> Lug'at
+                    </button>
+                    <button class="arb-tab" onclick="switchArabicTab('lessons')">
+                        <i class="fas fa-graduation-cap"></i> Darslar
+                    </button>
+                    <button class="arb-tab" onclick="switchArabicTab('chat')">
+                        <i class="fas fa-comments"></i> Suhbat (AI)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alphabet Section -->
+            <div id="arabic-alphabet-section" class="arb-section">
+                <p class="arabic-subtitle">Harfni bosing, talaffuzini eshiting va o'rganing.</p>
+
+                <div id="arabic-detail" class="arabic-detail hidden">
+                    <button class="glass-btn tiny-btn" onclick="closeArabicDetail()" style="margin-bottom:15px;">
+                        <i class="fas fa-arrow-left"></i> Orqaga
+                    </button>
+                    <div class="arabic-detail-content glass-card">
+                        <div class="char-display" id="detail-char">ا</div>
+                        <div class="name-display" id="detail-name">Alif</div>
+                        <div class="trans-display" id="detail-trans">A</div>
+                        <div class="pronunciation-display" id="detail-pronunciation">Talaffuzi qanday bo'lishi haqida
+                            ma'lumot shu yerda bo'ladi.</div>
+                        <button class="audio-btn" id="detail-play-btn" onclick="playCurrentArabicSound()">
+                            <i class="fas fa-volume-up"></i> Tinglash
+                        </button>
+                    </div>
+                </div>
+
+                <div class="arabic-grid" id="arabic-grid">
+                    <!-- Alphabet will be injected here -->
+                </div>
+            </div>
+
+            <!-- Grammar Section -->
+            <div id="arabic-grammar-section" class="arb-section hidden">
+                <div class="grammar-list" id="grammar-list">
+                    <!-- Grammar topics will be injected here -->
+                </div>
+            </div>
+
+            <!-- Vocab Section -->
+            <div id="arabic-vocab-section" class="arb-section hidden">
+                <div id="vocab-categories" class="vocab-categories-grid">
+                    <!-- Vocab categories will be injected here -->
+                </div>
+
+                <div id="vocab-word-list" class="vocab-word-list hidden">
+                    <div class="vocab-header-row">
+                        <button class="glass-btn tiny-btn" onclick="closeVocabCategory()">
+                            <i class="fas fa-arrow-left"></i> Orqaga
+                        </button>
+                        <h3 id="vocab-category-title" class="vocab-category-title">Mavzu</h3>
+                    </div>
+                    <div class="vocab-words-grid" id="vocab-words-grid">
+                        <!-- Words will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lessons Section -->
+            <div id="arabic-lessons-section" class="arb-section hidden">
+                <div id="lessons-grid" class="lessons-grid">
+                    <!-- Categories will be injected here -->
+                </div>
+
+                <div id="lesson-detail-view" class="lesson-detail-view hidden">
+                    <div class="lesson-detail-header">
+                        <button class="glass-btn tiny-btn" onclick="backToLessonsGrid()">
+                            <i class="fas fa-arrow-left"></i> Orqaga
+                        </button>
+                        <h3 id="lesson-detail-title">Mavzu</h3>
+                    </div>
+
+                    <div class="video-container">
+                        <iframe id="lesson-video-iframe" width="100%" height="100%" src="" title="Video Dars"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-info-bar">
+                        <h4 id="lesson-video-title">Dars nomi</h4>
+                        <a id="youtube-fallback-btn" href="#" target="_blank" class="glass-btn small-btn youtube-btn">
+                            <i class="fab fa-youtube"></i> YouTube-da ko'rish
+                        </a>
+                    </div>
+
+                    <div class="video-section-label">
+                        <i class="fas fa-list"></i> Videolar ro'yxati
+                    </div>
+                    <div id="lesson-videos-list" class="lesson-videos-list">
+                        <!-- Videos list will be injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Chat Section -->
+            <div id="arabic-chat-section" class="arb-section hidden">
+                <div class="chat-container glass-card">
+                    <div class="chat-header">
+                        <div class="ai-avatar">
+                            <i class="fas fa-robot"></i>
+                            <span class="status-dot"></span>
+                        </div>
+                        <div class="ai-info">
+                            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                                <div>
+                                    <h4>Nur AI</h4>
+                                    <p>Sizning aqlli yordamchingiz</p>
+                                </div>
+                                <button class="glass-btn tiny-btn" onclick="toggleAIChatSettings()"
+                                    title="AI Sozlamalari">
+                                    <i class="fas fa-cog"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Settings Overlay -->
+                    <div id="chat-settings" class="chat-settings-overlay hidden">
+                        <h5>AI Sozlamalari</h5>
+                        <div class="input-group">
+                            <label>Gemini API Key:</label>
+                            <input type="password" id="gemini-api-key" placeholder="API kalitni kiriting...">
+                        </div>
+                        <div class="settings-actions">
+                            <button class="glass-btn small-btn" onclick="saveAISettings()">Saqlash</button>
+                            <button class="glass-btn small-btn" onclick="toggleAIChatSettings()">Yopish</button>
+                        </div>
+                        <p class="settings-tip">Kiritilgan kalit faqat brauzeringizda saqlanadi.</p>
+                    </div>
+
+                    <div id="chat-messages" class="chat-messages">
+                        <!-- Messages will be injected here -->
+                        <div class="message system">
+                            <p>Assalomu alaykum! Men Nur AI — sizning aqlli yordamchingizman. Menga istalgan mavzuda
+                                savol berishingiz mumkin.</p>
+                        </div>
+                    </div>
+
+                    <div id="chat-typing" class="chat-typing hidden">
+                        <span></span><span></span><span></span>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Xabaringizni yozing..." autocomplete="off">
+                        <button id="send-chat-btn" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Movies Modal -->
+    <div id="movies-modal" class="modal">
+        <div class="modal-content glass-panel movies-container">
+            <span class="close-btn" onclick="closeModal('movies-modal')">&times;</span>
+            <div class="movies-header">
+                <h2><i class="fas fa-film"></i> Kinolar Markazi</h2>
+                <div class="movies-tabs" id="movies-tabs">
+                    <button class="mov-tab active" onclick="switchMovieCategory('islamic')">
+                        <i class="fas fa-kaaba"></i> Islomiy
+                    </button>
+                    <button class="mov-tab" onclick="switchMovieCategory('series')">
+                        <i class="fas fa-tv"></i> Seriallar
+                    </button>
+                    <button class="mov-tab" onclick="switchMovieCategory('cartoons')">
+                        <i class="fas fa-child"></i> Multfilmlar
+                    </button>
+                </div>
+                <div class="movies-search">
+                    <input type="text" id="movie-search" placeholder="Kino qidirish..."
+                        oninput="handleMovieSearch(this.value)">
+                    <i class="fas fa-search"></i>
+                </div>
+            </div>
+
+            <div class="movies-layout">
+                <div class="movie-player-section">
+                    <div class="video-main-container glass-card">
+                        <div class="video-iframe-wrap">
+                            <iframe id="movie-video-iframe" width="100%" height="100%" src="" title="Kino Pleyer"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="video-details">
+                            <h3 id="movie-playing-title">Video tanlang...</h3>
+                            <a class="glass-btn small-btn youtube-btn" id="movie-yt-link" href="#" target="_blank">
+                                <i class="fab fa-youtube"></i> YouTube-da ko'rish
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="movie-list-section">
+                    <div id="movie-grid" class="movie-grid">
+                        <!-- Movies will be injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="hud-cursor" class="hud-cursor">
+        <div class="cursor-cross"></div>
+        <div class="cursor-coords"><span id="cursor-x">0</span>, <span id="cursor-y">0</span></div>
+    </div>
+    <div class="screen-overlay"></div>
+    <div id="toast-container" class="toast-container"></div>
+    <script src="script.js"></script>
+    <script src="bg.js"></script>
+</body>
+
+</html>
